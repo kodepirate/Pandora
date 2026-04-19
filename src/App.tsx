@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion, useMotionValue, useTransform } from 'framer-motion';
+import { motion, useMotionValue, useTransform, AnimatePresence } from 'framer-motion';
 import { CustomCursor } from './components/CustomCursor';
 import { NoiseOverlay } from './components/NoiseOverlay';
 import { MagneticButton } from './components/MagneticButton';
+import JourneyPage from './components/JourneyPage';
 
 function App() {
+  const [currentPage, setCurrentPage] = useState<'home' | 'journey'>('home');
   const videoRef = useRef<HTMLVideoElement>(null);
   const [videoOpacity, setVideoOpacity] = useState(0);
 
@@ -74,6 +76,23 @@ function App() {
     };
   }, []);
 
+  // If on journey page, render it instead
+  if (currentPage === 'journey') {
+    return (
+      <AnimatePresence mode="wait">
+        <motion.div
+          key="journey"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.5 }}
+        >
+          <JourneyPage onBack={() => setCurrentPage('home')} />
+        </motion.div>
+      </AnimatePresence>
+    );
+  }
+
   return (
     <div 
       className="relative min-h-screen w-full overflow-hidden bg-white cursor-none selection:bg-black selection:text-white"
@@ -117,7 +136,10 @@ function App() {
           </ul>
           
           <MagneticButton intensity={0.3}>
-            <button className="bg-black text-white font-medium rounded-full px-6 py-2.5 text-sm hover:scale-[1.03] transition-transform">
+            <button
+              onClick={() => setCurrentPage('journey')}
+              className="bg-black text-white font-medium rounded-full px-6 py-2.5 text-sm hover:scale-[1.03] transition-transform cursor-pointer"
+            >
               Begin Journey
             </button>
           </MagneticButton>
@@ -145,7 +167,10 @@ function App() {
         </motion.p>
 
         <MagneticButton intensity={0.2} className="mt-12 z-10">
-          <button className="animate-fade-rise-delay-2 rounded-full px-14 py-5 text-base bg-black font-medium text-white hover:scale-[1.03] transition-transform shadow-xl">
+          <button
+            onClick={() => setCurrentPage('journey')}
+            className="animate-fade-rise-delay-2 rounded-full px-14 py-5 text-base bg-black font-medium text-white hover:scale-[1.03] transition-transform shadow-xl cursor-pointer"
+          >
             Begin Journey
           </button>
         </MagneticButton>
